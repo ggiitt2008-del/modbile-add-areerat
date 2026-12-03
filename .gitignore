@@ -1,0 +1,31 @@
+# Operating System files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# IDE / Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment & local secrets
+.env
+.env.*
+*.local
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+*.cache
+
+# Dependencies (for future expansion)
+node_modules/
+vendor/
+
+# Build outputs
+dist/
+build/

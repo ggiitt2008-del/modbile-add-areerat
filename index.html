@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Travel Planner - ระบบวางแผนท่องเที่ยว</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- =========================================================================
+       Desktop Prototype Control Toolbar (สลับมุมมองและตรวจงาน)
+       ========================================================================= -->
+  <header class="prototype-desktop-bar">
+    <div class="prototype-title-group">
+      <span class="proto-badge">UI PROTOTYPE</span>
+      <span class="proto-app-name">Travel Planner System</span>
+    </div>
+
+    <!-- Mode Selector: Interactive App vs Mockup Set 1 vs Mockup Set 2 -->
+    <div class="proto-mode-switch" role="tablist">
+      <button id="btn-mode-interactive" class="proto-mode-btn active" onclick="App.setViewMode('interactive')">
+        <span>📱 โหมดแอปพลิเคชัน (โต้ตอบได้)</span>
+      </button>
+      <button id="btn-mode-sidebyside-1" class="proto-mode-btn" onclick="App.setViewMode('sidebyside-1')">
+        <span>🖼️ ชุดที่ 1: 4 หน้าจอตามรูปแรก</span>
+      </button>
+      <button id="btn-mode-sidebyside-2" class="proto-mode-btn" onclick="App.setViewMode('sidebyside-2')">
+        <span>🖼️ ชุดที่ 2: 3 หน้าจอตามรูปใหม่</span>
+      </button>
+    </div>
+
+    <!-- Quick Navigation Pills for All Screens -->
+    <div class="proto-nav-pills" id="proto-quick-nav">
+      <button class="proto-nav-pill active" id="pill-nav-home" onclick="App.navigateTo('home')">1. หน้าหลัก</button>
+      <button class="proto-nav-pill" id="pill-nav-create-plan" onclick="App.navigateTo('create-plan')">2. สร้างแผนเที่ยว</button>
+      <button class="proto-nav-pill" id="pill-nav-add-place" onclick="App.navigateTo('add-place')">3. เพิ่มสถานที่</button>
+      <button class="proto-nav-pill" id="pill-nav-itinerary" onclick="App.navigateTo('itinerary')">4. จัดตารางเที่ยว</button>
+      <button class="proto-nav-pill" id="pill-nav-trip-list" onclick="App.navigateTo('trip-list')">5. รายการแผนเที่ยว (ใหม่)</button>
+      <button class="proto-nav-pill" id="pill-nav-trip-detail" onclick="App.navigateTo('trip-detail')">6. รายละเอียดแผน (ใหม่)</button>
+      <button class="proto-nav-pill" id="pill-nav-delete-modal" onclick="App.confirmDeleteTrip('trip-chiangmai')">7. ยืนยันลบแผน (ใหม่)</button>
+      <a class="proto-nav-pill" href="search.php" style="text-decoration: none;">🔍 ค้นหารายการ (PHP)</a>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN VIEWPORT: Single Phone Interactive Mode
+       ========================================================================= -->
+  <main class="viewport-container" id="interactive-viewport">
+
+    <div class="iphone-frame" id="main-iphone-shell">
+      <!-- Dynamic Island / Top Notch -->
+      <div class="iphone-dynamic-island">
+        <div class="island-camera"></div>
+        <div class="island-sensor"></div>
+      </div>
+
+      <!-- iOS Status Bar (9:41, WiFi, Signal, Battery) -->
+      <div class="iphone-status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons">
+          <!-- Signal Icon -->
+          <svg class="status-svg" viewBox="0 0 24 24">
+            <rect x="2" y="15" width="3" height="6" rx="1"/>
+            <rect x="7" y="11" width="3" height="10" rx="1"/>
+            <rect x="12" y="7" width="3" height="14" rx="1"/>
+            <rect x="17" y="3" width="3" height="18" rx="1"/>
+          </svg>
+          <!-- Wifi Icon -->
+          <svg class="status-svg" viewBox="0 0 24 24">
+            <path d="M12 18c.8 0 1.5.7 1.5 1.5S12.8 21 12 21s-1.5-.7-1.5-1.5S11.2 18 12 18zm-4.9-3.2c2.7-2.7 7.1-2.7 9.8 0l1.4-1.4c-3.5-3.5-9.1-3.5-12.6 0l1.4 1.4zm-2.8-2.8c4.3-4.3 11.2-4.3 15.5 0l1.4-1.4c-5-5-13.3-5-18.3 0l1.4 1.4z"/>
+          </svg>
+          <!-- Battery Icon -->
+          <svg class="status-svg" viewBox="0 0 24 24">
+            <rect x="2" y="6" width="17" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+            <rect x="4.5" y="8.5" width="11" height="7" rx="1.5"/>
+            <path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Dynamic Screen Header -->
+      <header class="screen-header" id="app-screen-header">
+        <!-- Rendered dynamically by updateHeader() -->
+      </header>
+
+      <!-- Scrollable App Body Views -->
+      <div class="app-screen-body" id="app-scroll-body">
+
+        <!-- ===================================================================
+             1. หน้าหลัก (Home Screen)
+             =================================================================== -->
+        <section id="view-home" class="screen-view active">
+          <div class="home-container">
+
+            <!-- Hero Banner -->
+            <div class="home-hero-banner">
+              <img src="assets/hero-beach.jpg" alt="วางแผนท่องเที่ยวให้เป็นเรื่องง่าย" class="hero-bg-img">
+              <div class="hero-overlay-gradient"></div>
+
+              <!-- Curving Flight Trail Art -->
+              <svg class="hero-flight-trail" viewBox="0 0 120 70" fill="none">
+                <path d="M 10 55 C 30 50, 50 15, 95 20" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round" opacity="0.85"/>
+                <path d="M 95 20 L 102 14 L 112 16 L 103 21 L 104 26 L 100 23 L 97 26 L 98 21 L 91 20 Z" fill="#ffffff"/>
+              </svg>
+
+              <!-- Hero Text -->
+              <div class="hero-text-wrap">
+                <h2 class="hero-title-brush">วางแผนท่องเที่ยว<br>ให้เป็นเรื่องง่าย</h2>
+              </div>
+
+              <!-- Hero Action Button -->
+              <button class="btn-hero-create" onclick="App.navigateTo('create-plan')">
+                <span style="font-size: 1.15rem; font-weight: 800; line-height: 1;">+</span>
+                <span>สร้างแผนใหม่</span>
+              </button>
+            </div>
+
+            <!-- เมนูหลัก Section -->
+            <div class="home-section-header">
+              <span class="section-bar-indicator"></span>
+              <span class="section-title-text">เมนูหลัก</span>
+            </div>
+
+            <div class="home-menu-grid">
+              <!-- Grid 1: สร้างแผนท่องเที่ยว -->
+              <div class="menu-grid-card" onclick="App.navigateTo('create-plan')">
+                <div class="menu-card-icon-wrap" style="background:#fee2e2; color:#ef4444;">🗺️</div>
+                <span class="menu-card-label">สร้างแผน<br>ท่องเที่ยว</span>
+              </div>
+
+              <!-- Grid 2: รายการแผนของฉัน -->
+              <div class="menu-grid-card" onclick="App.navigateTo('trip-list')">
+                <div class="menu-card-icon-wrap" style="background:#e0f2fe; color:#0284c7;">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0066f5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                  </svg>
+                </div>
+                <span class="menu-card-label">รายการแผน<br>ของฉัน</span>
+              </div>
+
+              <!-- Grid 3: ค้นหาสถานที่ -->
+              <div class="menu-grid-card" onclick="App.navigateTo('add-place')">
+                <div class="menu-card-icon-wrap" style="background:#eff6ff; color:#0066f5;">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0066f5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </div>
+                <span class="menu-card-label">ค้นหา<br>สถานที่</span>
+              </div>
+
+              <!-- Grid 4: ข้อมูลผู้ใช้ -->
+              <div class="menu-grid-card" onclick="App.showUserProfile()">
+                <div class="menu-card-icon-wrap" style="background:#f1f5f9; color:#475569;">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="#0066f5">
+                    <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                  </svg>
+                </div>
+                <span class="menu-card-label">ข้อมูล<br>ผู้ใช้</span>
+              </div>
+            </div>
+
+            <!-- แผนท่องเที่ยวล่าสุด Section -->
+            <div class="home-section-header">
+              <span class="section-bar-indicator"></span>
+              <span class="section-title-text">แผนท่องเที่ยวล่าสุด</span>
+            </div>
+
+            <div class="latest-trip-card">
+              <img src="assets/phuket-beach.jpg" alt="เที่ยวภูเก็ต 3 วัน 2 คืน" class="latest-trip-thumb">
+              <div class="latest-trip-info">
+                <div class="latest-trip-name">เที่ยวภูเก็ต 3 วัน 2 คืน</div>
+                <div class="latest-trip-date-row">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <span>10 - 12 ธันวาคม 2568</span>
+                </div>
+              </div>
+              <button class="latest-trip-detail-btn" onclick="App.navigateTo('trip-detail', 'trip-phuket')">
+                <span>ดูรายละเอียด</span>
+                <span>&gt;</span>
+              </button>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- ===================================================================
+             2. หน้าสร้างแผนเที่ยว (Create Trip Plan)
+             =================================================================== -->
+        <section id="view-create-plan" class="screen-view">
+          <div class="screen-2-content">
+            <form id="trip-create-form" class="app-form-container" action="process_form.php" method="POST" novalidate>
+              <input type="hidden" name="form_type" value="trip">
+
+              <!-- Field 1: ชื่อแผนการเดินทาง -->
+              <div class="app-form-group">
+                <label for="input-trip-name" class="app-form-label">
+                  <span class="label-icon">✏️</span>
+                  <span>ชื่อแผนการเดินทาง</span>
+                  <span class="required-star">*</span>
+                </label>
+                <div class="app-input-wrap">
+                  <input type="text" id="input-trip-name" name="trip_name" class="app-input-text" placeholder="เช่น ทริปเชียงใหม่" required value="ทริปเชียงใหม่">
+                </div>
+              </div>
+
+              <!-- Field 2: วันที่เริ่มต้น -->
+              <div class="app-form-group">
+                <label for="input-trip-start-date" class="app-form-label">
+                  <span class="label-icon">📅</span>
+                  <span>วันที่เริ่มต้น</span>
+                  <span class="required-star">*</span>
+                </label>
+                <div class="app-input-wrap">
+                  <input type="date" id="input-trip-start-date" name="start_date" class="app-input-text" required value="2025-12-20">
+                  <button type="button" class="input-right-btn" onclick="document.getElementById('input-trip-start-date').showPicker ? document.getElementById('input-trip-start-date').showPicker() : document.getElementById('input-trip-start-date').focus()">📅</button>
+                </div>
+              </div>
+
+              <!-- Field 3: วันที่สิ้นสุด -->
+              <div class="app-form-group">
+                <label for="input-trip-end-date" class="app-form-label">
+                  <span class="label-icon">📅</span>
+                  <span>วันที่สิ้นสุด</span>
+                  <span class="required-star">*</span>
+                </label>
+                <div class="app-input-wrap">
+                  <input type="date" id="input-trip-end-date" name="end_date" class="app-input-text" required value="2025-12-21">
+                  <button type="button" class="input-right-btn" onclick="document.getElementById('input-trip-end-date').showPicker ? document.getElementById('input-trip-end-date').showPicker() : document.getElementById('input-trip-end-date').focus()">📅</button>
+                </div>
+              </div>
+
+              <!-- Field 4: รายละเอียดเพิ่มเติม -->
+              <div class="app-form-group">
+                <label for="input-trip-desc" class="app-form-label">
+                  <span class="label-icon">📝</span>
+                  <span>รายละเอียดเพิ่มเติม</span>
+                </label>
+                <div class="app-input-wrap">
+                  <textarea id="input-trip-desc" name="trip_desc" class="app-textarea" rows="3" placeholder="บันทึกข้อมูลการเดินทาง...">สัมผัสลมหนาว ดื่มด่ำกาแฟ ไหว้พระธาตุดอยสุเทพ</textarea>
+                </div>
+              </div>
+
+              <!-- Submit Button -->
+              <button type="submit" class="btn-primary-action">
+                <span style="font-size: 1.1rem; transform: rotate(-10deg); display: inline-block;">✈️</span>
+                <span>สร้างแผนเที่ยว</span>
+              </button>
+
+            </form>
+
+            <!-- Bottom Graphic: Thai Skyline Landmarks -->
+            <div class="screen-2-skyline-footer">
+              <img src="assets/skyline-thai.svg" alt="Thai Skyline Landmarks" />
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ===================================================================
+             3. เพิ่มหน้าสถานที่ (Add Place)
+             =================================================================== -->
+        <section id="view-add-place" class="screen-view">
+          <div class="screen-2-content">
+            <div class="app-form-container" style="padding-top: 10px;">
+
+              <!-- Top Search Bar -->
+              <div class="screen-3-search-bar">
+                <span class="screen-3-search-icon">🔍</span>
+                <input type="text" id="screen3-search-input" class="screen-3-search-input" placeholder="ค้นหาสถานที่ (พิมพ์ชื่อบางส่วน เช่น ดอย)" oninput="App.handlePlaceQuickSearch(this.value)" autocomplete="off">
+                <button type="button" id="screen3-search-clear" class="search-clear-btn" onclick="App.clearPlaceSearch()" aria-label="ล้างคำค้นหา" hidden>✕</button>
+              </div>
+
+              <!-- Place Search Results from PHP Array -->
+              <div id="place-search-results" class="place-search-results" hidden></div>
+
+              <form id="place-add-form" action="process_form.php" method="POST" novalidate>
+                <input type="hidden" name="form_type" value="place">
+
+                <!-- Field 1: ชื่อสถานที่ -->
+                <div class="app-form-group">
+                  <label for="input-place-name" class="app-form-label">
+                    <span class="label-icon">📍</span>
+                    <span>ชื่อสถานที่</span>
+                    <span class="required-star">*</span>
+                  </label>
+                  <div class="app-input-wrap">
+                    <input type="text" id="input-place-name" name="place_name" class="app-input-text" placeholder="เช่น วัดพระธาตุดอยสุเทพ" required value="วัดพระธาตุดอยสุเทพ">
+                  </div>
+                </div>
+
+                <!-- Field 2: ที่อยู่ / พิกัด -->
+                <div class="app-form-group">
+                  <label for="input-place-address" class="app-form-label">
+                    <span class="label-icon">📍</span>
+                    <span>ที่อยู่ / พิกัด</span>
+                  </label>
+                  <div class="app-input-wrap">
+                    <input type="text" id="input-place-address" name="place_address" class="app-input-text" placeholder="ระบุที่ตั้งของสถานที่" value="ต.สุเทพ อ.เมือง จ.เชียงใหม่">
+                    <button type="button" class="input-right-pin-box" title="เลือกพิกัดจากแผนที่" onclick="App.simulatePickLocation()">📍</button>
+                  </div>
+                </div>
+
+                <!-- Field 3: รายละเอียด -->
+                <div class="app-form-group">
+                  <label for="input-place-desc" class="app-form-label">
+                    <span class="label-icon">🖼️</span>
+                    <span>รายละเอียด</span>
+                  </label>
+                  <div class="app-input-wrap">
+                    <textarea id="input-place-desc" name="place_desc" class="app-textarea" rows="2" placeholder="ข้อมูลหรือจุดเด่นของสถานที่...">ปูชนียสถานคู่บ้านคู่เมืองเชียงใหม่ มีเจดีย์สีทองอร่าม</textarea>
+                  </div>
+                </div>
+
+                <!-- Field 4: หมายเหตุ -->
+                <div class="app-form-group">
+                  <label for="input-place-note" class="app-form-label">
+                    <span class="label-icon">📋</span>
+                    <span>หมายเหตุ</span>
+                  </label>
+                  <div class="app-input-wrap">
+                    <textarea id="input-place-note" name="place_note" class="app-textarea" rows="2" placeholder="สิ่งที่ต้องเตรียม ข้อควรรู้...">แต่งกายสุภาพ ขึ้นบันไดนาคหรือนั่งรถรางไฟฟ้า</textarea>
+                  </div>
+                </div>
+
+                <!-- Save Place Action Button -->
+                <button type="submit" class="btn-primary-action">
+                  <span style="font-size: 1.1rem;">💾</span>
+                  <span>บันทึกสถานที่</span>
+                </button>
+
+                <!-- Helper Alert Banner -->
+                <div class="screen-3-helper-box">
+                  <span class="helper-check-icon">✓</span>
+                  <span>สถานที่ที่เพิ่มแล้ว จะนำไปจัดในตารางเที่ยวได้</span>
+                </div>
+
+              </form>
+            </div>
+
+            <!-- Bottom Graphic: Green Trees Illustration -->
+            <div class="screen-3-trees-footer">
+              <img src="assets/trees-footer.svg" alt="Green Foliage and Trees Illustration" />
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ===================================================================
+             4. หน้าจัดตารางการเดินทาง (Itinerary Schedule)
+             =================================================================== -->
+        <section id="view-itinerary" class="screen-view">
+          <div class="itinerary-container">
+
+            <!-- Trip Header Card -->
+            <div class="itinerary-trip-header-card">
+              <img src="assets/doi-suthep.jpg" alt="ทริปเชียงใหม่" class="itinerary-circle-thumb">
+              <div class="itinerary-trip-titles">
+                <div class="itinerary-trip-main-title" id="itinerary-trip-name">ทริปเชียงใหม่</div>
+                <div class="itinerary-trip-dates-row">
+                  <span>📅</span>
+                  <span id="itinerary-trip-dates">วันที่ 1 - 2</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Day Selector Pills Row -->
+            <div class="itinerary-day-pills-row" id="itinerary-days-container">
+              <button class="day-pill-btn active" onclick="App.switchItineraryDay(1)">วันที่ 1</button>
+              <button class="day-pill-btn" onclick="App.switchItineraryDay(2)">วันที่ 2</button>
+            </div>
+
+            <!-- Timeline Itinerary Area -->
+            <div class="itinerary-timeline-area" id="itinerary-timeline-list">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Itinerary Action Buttons -->
+            <button class="btn-itinerary-add-place" onclick="App.navigateTo('add-place')">
+              <span style="font-size: 1.1rem; font-weight: 700;">+</span>
+              <span>เพิ่มสถานที่</span>
+            </button>
+
+            <button class="btn-primary-action" onclick="App.saveItinerarySchedule()">
+              <span style="font-size: 1.1rem;">💾</span>
+              <span>บันทึกตารางเที่ยว</span>
+            </button>
+
+          </div>
+        </section>
+
+
+        <!-- ===================================================================
+             5. หน้ารายการแผนเที่ยว (My Trips List - ชุดที่ 2)
+             =================================================================== -->
+        <section id="view-trip-list" class="screen-view">
+          <div class="trip-list-container">
+
+            <!-- Search Bar -->
+            <div class="trip-list-search-wrap">
+              <span class="trip-list-search-icon">🔍</span>
+              <input type="text" id="trip-list-search" class="trip-list-search-input" placeholder="ค้นหาแผนเที่ยว (พิมพ์ชื่อบางส่วน...)" oninput="App.filterTripList(this.value)" autocomplete="off">
+              <button type="button" id="trip-list-search-clear" class="search-clear-btn" onclick="App.clearTripSearch()" aria-label="ล้างคำค้นหา" hidden>✕</button>
+            </div>
+            <div id="trip-list-search-status" class="search-status-line" hidden></div>
+
+            <!-- Trip Cards Stack -->
+            <div class="trip-cards-stack" id="trip-list-cards-container">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Add New Trip Button -->
+            <button class="btn-create-trip-pill" onclick="App.navigateTo('create-plan')">
+              <span style="font-size: 1.15rem; font-weight: 700;">+</span>
+              <span>สร้างแผนใหม่</span>
+            </button>
+
+            <!-- Bottom Graphic Silhouette -->
+            <div class="trip-list-watermark">
+              <img src="assets/skyline-thai.svg" alt="Skyline Watermark">
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- ===================================================================
+             6. หน้ารายละเอียดแผนเที่ยว (Trip Detail - ชุดที่ 2)
+             =================================================================== -->
+        <section id="view-trip-detail" class="screen-view">
+          <div class="trip-detail-container" id="trip-detail-container">
+            <!-- Rendered dynamically -->
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Bottom Navigation Bar (3 Tabs: หน้าหลัก, แผนเที่ยว, บันทึก) -->
+      <nav class="app-bottom-nav" id="app-bottom-nav" aria-label="แถบนำทางหลัก">
+        <button class="nav-tab-item active" id="tab-home" onclick="App.navigateTo('home')">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <span>หน้าหลัก</span>
+        </button>
+
+        <button class="nav-tab-item" id="tab-trip-plan" onclick="App.navigateTo('trip-list')">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <span>แผนเที่ยว</span>
+        </button>
+
+        <button class="nav-tab-item" id="tab-saved" onclick="App.navigateToSavedTrips()">
+          <svg viewBox="0 0 24 24">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>บันทึก</span>
+        </button>
+      </nav>
+
+      <!-- iOS Home Indicator Area -->
+      <div class="iphone-home-bar-area">
+        <div class="iphone-home-indicator"></div>
+      </div>
+    </div>
+
+  </main>
+
+
+  <!-- =========================================================================
+       SIDE-BY-SIDE GALLERY 1: 4 Phones (ชุดที่ 1 ตามรูปแรก)
+       ========================================================================= -->
+  <section class="sidebyside-gallery-view" id="sidebyside-gallery-1">
+    <div class="sidebyside-grid">
+
+      <!-- Phone 1: 1. หน้าหลัก -->
+      <div class="sidebyside-column">
+        <div class="iphone-frame" style="height: 790px;">
+          <div class="iphone-dynamic-island"><div class="island-camera"></div><div class="island-sensor"></div></div>
+          <div class="iphone-status-bar"><span class="status-time">9:41</span><div class="status-icons"><svg class="status-svg" viewBox="0 0 24 24"><rect x="2" y="15" width="3" height="6" rx="1"/><rect x="7" y="11" width="3" height="10" rx="1"/><rect x="12" y="7" width="3" height="14" rx="1"/><rect x="17" y="3" width="3" height="18" rx="1"/></svg><svg class="status-svg" viewBox="0 0 24 24"><path d="M12 18c.8 0 1.5.7 1.5 1.5S12.8 21 12 21s-1.5-.7-1.5-1.5S11.2 18 12 18zm-4.9-3.2c2.7-2.7 7.1-2.7 9.8 0l1.4-1.4c-3.5-3.5-9.1-3.5-12.6 0l1.4 1.4zm-2.8-2.8c4.3-4.3 11.2-4.3 15.5 0l1.4-1.4c-5-5-13.3-5-18.3 0l1.4 1.4z"/></svg><svg class="status-svg" viewBox="0 0 24 24"><rect x="2" y="6" width="17" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="8.5" width="11" height="7" rx="1.5"/></svg></div></div>
+
+          <header class="screen-header">
+            <div class="header-left"><div class="home-brand-logo"><img src="assets/logo.svg" alt="Travel Planner" class="home-logo-img"></div></div>
+            <div class="header-right"><div class="header-hamburger-btn"><span class="hamburger-line"></span><span class="hamburger-line"></span><span class="hamburger-line"></span></div></div>
+          </header>
+
+          <div class="app-screen-body">
+            <div class="home-container">
+              <div class="home-hero-banner">
+                <img src="assets/hero-beach.jpg" alt="Hero Beach" class="hero-bg-img">
+                <div class="hero-overlay-gradient"></div>
+                <svg class="hero-flight-trail" viewBox="0 0 120 70" fill="none"><path d="M 10 55 C 30 50, 50 15, 95 20" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round" opacity="0.85"/><path d="M 95 20 L 102 14 L 112 16 L 103 21 L 104 26 L 100 23 L 97 26 L 98 21 L 91 20 Z" fill="#ffffff"/></svg>
+                <div class="hero-text-wrap"><h2 class="hero-title-brush">วางแผนท่องเที่ยว<br>ให้เป็นเรื่องง่าย</h2></div>
+                <button class="btn-hero-create" onclick="App.focusScreen('create-plan')">+ สร้างแผนใหม่</button>
+              </div>
+
+              <div class="home-section-header"><span class="section-bar-indicator"></span><span class="section-title-text">เมนูหลัก</span></div>
+              <div class="home-menu-grid">
+                <div class="menu-grid-card" onclick="App.focusScreen('create-plan')"><div class="menu-card-icon-wrap" style="background:#fee2e2;">🗺️</div><span class="menu-card-label">สร้างแผน<br>ท่องเที่ยว</span></div>
+                <div class="menu-grid-card" onclick="App.focusScreen('trip-list')"><div class="menu-card-icon-wrap" style="background:#e0f2fe;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0066f5" stroke-width="2.5"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></div><span class="menu-card-label">รายการแผน<br>ของฉัน</span></div>
+                <div class="menu-grid-card" onclick="App.focusScreen('add-place')"><div class="menu-card-icon-wrap" style="background:#eff6ff;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0066f5" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><span class="menu-card-label">ค้นหา<br>สถานที่</span></div>
+                <div class="menu-grid-card" onclick="App.showUserProfile()"><div class="menu-card-icon-wrap" style="background:#f1f5f9;"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0066f5"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg></div><span class="menu-card-label">ข้อมูล<br>ผู้ใช้</span></div>
+              </div>
+
+              <div class="home-section-header"><span class="section-bar-indicator"></span><span class="section-title-text">แผนท่องเที่ยวล่าสุด</span></div>
+              <div class="latest-trip-card">
+                <img src="assets/phuket-beach.jpg" alt="เที่ยวภูเก็ต 3 วัน 2 คืน" class="latest-trip-thumb">
+                <div class="latest-trip-info">
+                  <div class="latest-trip-name">เที่ยวภูเก็ต 3 วัน 2 คืน</div>
+                  <div class="latest-trip-date-row"><span>📅</span><span>10 - 12 ธันวาคม 2568</span></div>
+                </div>
+                <button class="latest-trip-detail-btn" onclick="App.focusScreen('trip-detail')">ดูรายละเอียด &gt;</button>
+              </div>
+            </div>
+          </div>
+
+          <nav class="app-bottom-nav">
+            <button class="nav-tab-item active"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>หน้าหลัก</span></button>
+            <button class="nav-tab-item" onclick="App.focusScreen('trip-list')"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>แผนเที่ยว</span></button>
+            <button class="nav-tab-item"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>บันทึก</span></button>
+          </nav>
+          <div class="iphone-home-bar-area"><div class="iphone-home-indicator"></div></div>
+        </div>
+        <div class="sidebyside-pill-label">1. หน้าหลัก</div>
+      </div>
+
+      <!-- Phone 2: 2. หน้าสร้างแผนเที่ยว -->
+      <div class="sidebyside-column">
+        <div class="iphone-frame" style="height: 790px;">
+          <div class="iphone-dynamic-island"><div class="island-camera"></div><div class="island-sensor"></div></div>
+          <div class="iphone-status-bar"><span class="status-time">9:41</span><div class="status-icons"><svg class="status-svg" viewBox="0 0 24 24"><rect x="2" y="15" width="3" height="6" rx="1"/><rect x="7" y="11" width="3" height="10" rx="1"/><rect x="12" y="7" width="3" height="14" rx="1"/><rect x="17" y="3" width="3" height="18" rx="1"/></svg><svg class="status-svg" viewBox="0 0 24 24"><path d="M12 18c.8 0 1.5.7 1.5 1.5S12.8 21 12 21s-1.5-.7-1.5-1.5S11.2 18 12 18zm-4.9-3.2c2.7-2.7 7.1-2.7 9.8 0l1.4-1.4c-3.5-3.5-9.1-3.5-12.6 0l1.4 1.4zm-2.8-2.8c4.3-4.3 11.2-4.3 15.5 0l1.4-1.4c-5-5-13.3-5-18.3 0l1.4 1.4z"/></svg><svg class="status-svg" viewBox="0 0 24 24"><rect x="2" y="6" width="17" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="8.5" width="11" height="7" rx="1.5"/></svg></div></div>
+
+          <header class="screen-header">
+            <div class="header-left"><button class="header-back-arrow" onclick="App.focusScreen('home')">&lt;</button></div>
+            <h1 class="screen-header-title">สร้างแผนท่องเที่ยว</h1>
+            <div class="header-right"><span class="header-airplane-icon">✈️</span></div>
+          </header>
+
+          <div class="app-screen-body">
+            <div class="screen-2-content">
+              <div class="app-form-container">
+                <div class="app-form-group">
+                  <label class="app-form-label"><span class="label-icon">✏️</span><span>ชื่อแผนการเดินทาง</span><span class="required-star">*</span></label>
+                  <input type="text" class="app-input-text" placeholder="เช่น ทริปเชียงใหม่">
+                </div>
+                <div class="app-form-group">
+                  <label class="app-form-label"><span class="label-icon">📅</span><span>วันที่เริ่มต้น</span><span class="required-star">*</span></label>
+                  <div class="app-input-wrap">
+                    <input type="text" class="app-input-text" placeholder="เลือกวันที่">
+                    <span class="input-right-btn">📅</span>
+                  </div>
+                </div>
+                <div class="app-form-group">
+                  <label class="app-form-label"><span class="label-icon">📅</span><span>วันที่สิ้นสุด</span><span class="required-star">*</span></label>
+                  <div class="app-input-wrap">
+                    <input type="text" class="app-input-text" placeholder="เลือกวันที่">
+                    <span class="input-right-btn">📅</span>
+                  </div>
+                </div>
+                <div class="app-form-group">
+                  <label class="app-form-label"><span class="label-icon">📝</span><span>รายละเอียดเพิ่มเติม</span></label>
+                  <textarea class="app-textarea" rows="3" placeholder="บันทึกข้อมูลการเดินทาง..."></textarea>
+                </div>
+                <button class="btn-primary-action" onclick="App.focusScreen('itinerary')">
+                  <span>✈️</span><span>สร้างแผนเที่ยว</span>
+                </button>
+              </div>
+
+              <div class="screen-2-skyline-footer">
+                <img src="assets/skyline-thai.svg" alt="Thai Skyline Landmarks" />
+              </div>
+            </div>
+          </div>
+          <div class="iphone-home-bar-area"><div class="iphone-home-indicator"></div></div>
+        </div>
+        <div class="sidebyside-pill-label">2. หน้าสร้างแผนเที่ยว</div>
+      </div>
+
+      <!-- Phone 3: 3. เพิ่มหน้าสถานที่ -->
+      <div class="sidebyside-column">
+        <div class="iphone-frame" style="height: 790px;">
+          <div class="iphone-dynamic-island"><div class="island-camera"></div><div class="island-sensor"></div></div>
+          <div class="iphone-status-bar"><span class="status-time">9:41</span><div class="status-icons"><svg class="status-svg" viewBox="0 0 24 24"><rect x="2" y="15" width="3" height="6" rx="1"/><rect x="7" y="11" width="3" height="10" rx="1"/><rect x="12" y="7" width="3" height="14" rx="1"/><rect x="17" y="3" width="3" height="18" rx="1"/></svg><svg class="status-svg" viewBox="0 0 24 24"><path d="M12 18c.8 0 1.5.7 1.5 1.5S12.8 21 12 21s-1.5-.7-1.5-1.5S11.2 18 12 18zm-4.9-3.2c2.7-2.7 7.1-2.7 9.8 0l1.4-1.4c-3.5-3.5-9.1-3.5-12.6 0l1.4 1.4zm-2.8-2.8c4.3-4.3 11.2-4.3 15.5 0l1.4-1.4c-5-5-13.3-5-18.3 0l1.4 1.4z"/></svg><svg class="status-svg" viewBox="0 0 24 24"><rect x="2" y="6" width="17" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="8.5" width="11" height="7" rx="1.5"/></svg></div></div>
+
+          <header class="screen-header">
+            <div class="header-left"><button class="header-back-arrow" onclick="App.focusScreen('create-plan')">&lt;</button></div>
+            <h1 class="screen-header-title">เพิ่มสถานที่</h1>
+            <div class="header-right"><span class="header-airplane-icon" style="opacity: 0.5;">✈️</span></div>
+          </header>
+
+          <div class="app-screen-body">
+            <div class="screen-2-content">
+              <div class="app-form-container" style="padding-top: 10px;">
+                <div class="screen-3-search-bar">
+                  <span class="screen-3-search-icon">🔍</span>
+                  <input type="text" class="screen-3-search-input" placeholder="ค้นหาสถานที่">
+                </div>
+                <div class="app-form-group">
+                  <label class="app-form-label"><span class="label-icon">📍</span><span>ชื่อสถานที่</span><span class="required-star">*</span></label>
+                  <input type="text" class="app-input-text" placeholder="เช่น วัดพระธาตุดอยสุเทพ">
+                </div>
+                <div class="app-form-group">
+                  <label class="app-form-label"><span class="label-icon">📍</span><span>ที่อยู่ / พิกัด</span></label>
+                  <div class="app-input-wrap">
+                    <input type="text" class="app-input-text" placeholder="ระบุที่ตั้งของสถานที่">
+                    <span class="input-right-pin-box">📍</span>
+                  </div>
+                </div>
+                <div class="app-form-group">
+                  <label class="app-form-label"><span class="label-icon">🖼️</span><span>รายละเอียด</span></label>
+                  <textarea class="app-textarea" rows="2" placeholder="ข้อมูลหรือจุดเด่นของสถานที่..."></textarea>
+                </div>
+                <div class="app-form-group">
+                  <label class="app-form-label"><span class="label-icon">📋</span><span>หมายเหตุ</span></label>
+                  <textarea class="app-textarea" rows="2" placeholder="สิ่งที่ต้องเตรียม ข้อควรรู้..."></textarea>
+                </div>
+                <button class="btn-primary-action" onclick="App.focusScreen('itinerary')">
+                  <span>💾</span><span>บันทึกสถานที่</span>
+                </button>
+                <div class="screen-3-helper-box">
+                  <span class="helper-check-icon">✓</span>
+                  <span>สถานที่ที่เพิ่มแล้ว จะนำไปจัดในตารางเที่ยวได้</span>
+                </div>
+              </div>
+
+              <div class="screen-3-trees-footer">
+                <img src="assets/trees-footer.svg" alt="Green Foliage and Trees Illustration" />
+              </div>
+            </div>
+          </div>
+          <div class="iphone-home-bar-area"><div class="iphone-home-indicator"></div></div>
+        </div>
+        <div class="sidebyside-pill-label">3. เพิ่มหน้าสถานที่</div>
+      </div>
+
+      <!-- Phone 4: 4. หน้าจัดตารางการเดินทาง -->
+      <div class="sidebyside-column">
+        <div class="iphone-frame" style="height: 790px;">
+          <div class="iphone-dynamic-island"><div class="island-camera"></div><div class="island-sensor"></div></div>
+          <div class="iphone-status-bar"><span class="status-time">9:41</span><div class="status-icons"><svg class="status-svg" viewBox="0 0 24 24"><rect x="2" y="15" width="3" height="6" rx="1"/><rect x="7" y="11" width="3" height="10" rx="1"/><rect x="12" y="7" width="3" height="14" rx="1"/><rect x="17" y="3" width="3" height="18" rx="1"/></svg><svg class="status-svg" viewBox="0 0 24 24"><path d="M12 18c.8 0 1.5.7 1.5 1.5S12.8 21 12 21s-1.5-.7-1.5-1.5S11.2 18 12 18zm-4.9-3.2c2.7-2.7 7.1-2.7 9.8 0l1.4-1.4c-3.5-3.5-9.1-3.5-12.6 0l1.4 1.4zm-2.8-2.8c4.3-4.3 11.2-4.3 15.5 0l1.4-1.4c-5-5-13.3-5-18.3 0l1.4 1.4z"/></svg><svg class="status-svg" viewBox="0 0 24 24"><rect x="2" y="6" width="17" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="8.5" width="11" height="7" rx="1.5"/></svg></div></div>
+
+          <header class="screen-header">
+            <div class="header-left"><button class="header-back-arrow" onclick="App.focusScreen('home')">&lt;</button></div>
+            <h1 class="screen-header-title">ตารางการเดินทาง</h1>
+            <div class="header-right"><span class="header-airplane-icon">✈️</span></div>
+          </header>
+
+          <div class="app-screen-body">
+            <div class="itinerary-container">
+              <div class="itinerary-trip-header-card">
+                <img src="assets/doi-suthep.jpg" alt="ทริปเชียงใหม่" class="itinerary-circle-thumb">
+                <div class="itinerary-trip-titles">
+                  <div class="itinerary-trip-main-title">ทริปเชียงใหม่</div>
+                  <div class="itinerary-trip-dates-row"><span>📅</span><span>วันที่ 1 - 2</span></div>
+                </div>
+              </div>
+
+              <div class="itinerary-day-pills-row">
+                <button class="day-pill-btn active">วันที่ 1</button>
+                <button class="day-pill-btn">วันที่ 2</button>
+              </div>
+
+              <div class="itinerary-timeline-area">
+                <div class="timeline-entry">
+                  <div class="timeline-node-dot"></div>
+                  <div class="timeline-entry-card">
+                    <img src="assets/doi-suthep.jpg" alt="วัดพระธาตุดอยสุเทพ" class="timeline-entry-thumb">
+                    <div class="timeline-entry-body">
+                      <div class="timeline-entry-time">08:00 - 10:00</div>
+                      <div class="timeline-entry-title">วัดพระธาตุดอยสุเทพ</div>
+                      <div class="timeline-entry-actions">
+                        <button class="btn-timeline-edit"><span>✏️</span><span>แก้ไข</span></button>
+                        <button class="btn-timeline-delete"><span>🗑️</span><span>ลบ</span></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="timeline-entry">
+                  <div class="timeline-node-dot"></div>
+                  <div class="timeline-entry-card">
+                    <img src="assets/chiangmai-cafe.jpg" alt="คาเฟ่ในเมืองเชียงใหม่" class="timeline-entry-thumb">
+                    <div class="timeline-entry-body">
+                      <div class="timeline-entry-time">10:30 - 12:00</div>
+                      <div class="timeline-entry-title">คาเฟ่ในเมืองเชียงใหม่</div>
+                      <div class="timeline-entry-actions">
+                        <button class="btn-timeline-edit"><span>✏️</span><span>แก้ไข</span></button>
+                        <button class="btn-timeline-delete"><span>🗑️</span><span>ลบ</span></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn-itinerary-add-place" onclick="App.focusScreen('add-place')">
+                <span style="font-weight: 700;">+</span><span>เพิ่มสถานที่</span>
+              </button>
+              <button class="btn-primary-action" onclick="App.saveItinerarySchedule()">
+                <span>💾</span><span>บันทึกตารางเที่ยว</span>
+              </button>
+            </div>
+          </div>
+
+          <nav class="app-bottom-nav">
+            <button class="nav-tab-item" onclick="App.focusScreen('home')"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>หน้าหลัก</span></button>
+            <button class="nav-tab-item active"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>แผนเที่ยว</span></button>
+            <button class="nav-tab-item"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>บันทึก</span></button>
+          </nav>
+          <div class="iphone-home-bar-area"><div class="iphone-home-indicator"></div></div>
+        </div>
+        <div class="sidebyside-pill-label">4. หน้าจัดตารางการเดินทาง</div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- =========================================================================
+       SIDE-BY-SIDE GALLERY 2: 3 Phones (ชุดที่ 2 ตามรูปใหม่ที่ผู้ใช้ส่งมา)
+       1. หน้ารายการแผนเที่ยว
+       2. หน้ารายละเอียดแผนเที่ยว
+       3. หน้าต่างยืนยันการลบแผนเที่ยว
+       ========================================================================= -->
+  <section class="sidebyside-gallery-view" id="sidebyside-gallery-2">
+    <div class="sidebyside-grid grid-3">
+
+      <!-- Phone 1: 1. หน้ารายการแผนเที่ยว -->
+      <div class="sidebyside-column">
+        <div class="iphone-frame" style="height: 790px;">
+          <div class="iphone-dynamic-island"><div class="island-camera"></div><div class="island-sensor"></div></div>
+          <div class="iphone-status-bar"><span class="status-time">9:41</span><div class="status-icons"><svg class="status-svg" viewBox="0 0 24 24"><rect x="2" y="15" width="3" height="6" rx="1"/><rect x="7" y="11" width="3" height="10" rx="1"/><rect x="12" y="7" width="3" height="14" rx="1"/><rect x="17" y="3" width="3" height="18" rx="1"/></svg><svg class="status-svg" viewBox="0 0 24 24"><path d="M12 18c.8 0 1.5.7 1.5 1.5S12.8 21 12 21s-1.5-.7-1.5-1.5S11.2 18 12 18zm-4.9-3.2c2.7-2.7 7.1-2.7 9.8 0l1.4-1.4c-3.5-3.5-9.1-3.5-12.6 0l1.4 1.4zm-2.8-2.8c4.3-4.3 11.2-4.3 15.5 0l1.4-1.4c-5-5-13.3-5-18.3 0l1.4 1.4z"/></svg><svg class="status-svg" viewBox="0 0 24 24"><rect x="2" y="6" width="17" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="8.5" width="11" height="7" rx="1.5"/></svg></div></div>
+
+          <!-- Header -->
+          <header class="screen-header">
+            <div class="header-left"><button class="header-back-arrow" onclick="App.focusScreen('home')">&lt;</button></div>
+            <h1 class="screen-header-title">แผนเที่ยวของฉัน</h1>
+            <div class="header-right"><span style="color: var(--primary); font-size: 1.25rem;">🔍</span></div>
+          </header>
+
+          <div class="app-screen-body">
+            <div class="trip-list-container">
+              <div class="trip-list-search-wrap">
+                <span class="trip-list-search-icon">🔍</span>
+                <input type="text" id="sbs-trip-list-search" class="trip-list-search-input" placeholder="ค้นหาแผนเที่ยว (พิมพ์ชื่อบางส่วน...)" oninput="App.filterSideBySideTrips(this.value)" autocomplete="off">
+              </div>
+
+              <div class="trip-cards-stack" id="sbs-trip-cards-stack">
+                <!-- Card 1: เที่ยวภูเก็ต -->
+                <div class="trip-card-item" data-trip-id="trip-phuket">
+                  <img src="assets/doi-suthep.jpg" alt="เที่ยวภูเก็ต" class="trip-card-thumb">
+                  <div class="trip-card-main">
+                    <div class="trip-card-top-row">
+                      <span class="trip-card-name">เที่ยวภูเก็ต</span>
+                      <span class="trip-card-chevron">&gt;</span>
+                    </div>
+                    <div class="trip-card-date-line"><span>📅</span><span>10 - 12 ธ.ค. 2568</span></div>
+                    <div class="trip-card-actions-row">
+                      <button class="btn-trip-pill blue" onclick="App.focusScreen('trip-detail', 'trip-phuket')"><span>👁️</span><span>ดู</span></button>
+                      <button class="btn-trip-pill blue" onclick="App.focusScreen('create-plan')"><span>✏️</span><span>แก้ไข</span></button>
+                      <button class="btn-trip-pill red" onclick="App.confirmDeleteTrip('trip-phuket')"><span>🗑️</span><span>ลบ</span></button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card 2: เที่ยวเชียงใหม่ -->
+                <div class="trip-card-item" data-trip-id="trip-chiangmai">
+                  <img src="assets/hero-beach.jpg" alt="เที่ยวเชียงใหม่" class="trip-card-thumb">
+                  <div class="trip-card-main">
+                    <div class="trip-card-top-row">
+                      <span class="trip-card-name">เที่ยวเชียงใหม่</span>
+                      <span class="trip-card-chevron">&gt;</span>
+                    </div>
+                    <div class="trip-card-date-line"><span>📅</span><span>20 - 22 ธ.ค. 2568</span></div>
+                    <div class="trip-card-actions-row">
+                      <button class="btn-trip-pill blue" onclick="App.focusScreen('trip-detail', 'trip-chiangmai')"><span>👁️</span><span>ดู</span></button>
+                      <button class="btn-trip-pill blue" onclick="App.focusScreen('create-plan')"><span>✏️</span><span>แก้ไข</span></button>
+                      <button class="btn-trip-pill red" onclick="App.confirmDeleteTrip('trip-chiangmai')"><span>🗑️</span><span>ลบ</span></button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card 3: เที่ยวกรุงเทพฯ -->
+                <div class="trip-card-item" data-trip-id="trip-bangkok">
+                  <img src="assets/wat-arun.jpg" alt="เที่ยวกรุงเทพฯ" class="trip-card-thumb">
+                  <div class="trip-card-main">
+                    <div class="trip-card-top-row">
+                      <span class="trip-card-name">เที่ยวกรุงเทพฯ</span>
+                      <span class="trip-card-chevron">&gt;</span>
+                    </div>
+                    <div class="trip-card-date-line"><span>📅</span><span>5 - 7 ก.พ. 2569</span></div>
+                    <div class="trip-card-actions-row">
+                      <button class="btn-trip-pill blue" onclick="App.focusScreen('trip-detail', 'trip-bangkok')"><span>👁️</span><span>ดู</span></button>
+                      <button class="btn-trip-pill blue" onclick="App.focusScreen('create-plan')"><span>✏️</span><span>แก้ไข</span></button>
+                      <button class="btn-trip-pill red" onclick="App.confirmDeleteTrip('trip-bangkok')"><span>🗑️</span><span>ลบ</span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div id="sbs-trip-empty" class="search-empty-card" hidden>
+                <div style="font-size: 1.8rem; margin-bottom: 4px;">🗺️</div>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">ไม่พบแผนเที่ยวที่ตรงกับคำค้นหา</p>
+              </div>
+
+              <button class="btn-create-trip-pill" onclick="App.focusScreen('create-plan')">
+                <span style="font-weight: 700;">+</span><span>สร้างแผนใหม่</span>
+              </button>
+
+              <div class="trip-list-watermark">
+                <img src="assets/skyline-thai.svg" alt="Skyline Watermark">
+              </div>
+            </div>
+          </div>
+
+          <nav class="app-bottom-nav">
+            <button class="nav-tab-item" onclick="App.focusScreen('home')"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>หน้าหลัก</span></button>
+            <button class="nav-tab-item active"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>แผนเที่ยว</span></button>
+            <button class="nav-tab-item"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>บันทึก</span></button>
+          </nav>
+          <div class="iphone-home-bar-area"><div class="iphone-home-indicator"></div></div>
+        </div>
+        <div class="sidebyside-pill-label">1. หน้ารายการแผนเที่ยว</div>
+      </div>
+
+      <!-- Phone 2: 2. หน้ารายละเอียดแผนเที่ยว -->
+      <div class="sidebyside-column">
+        <div class="iphone-frame" style="height: 790px;">
+          <div class="iphone-dynamic-island"><div class="island-camera"></div><div class="island-sensor"></div></div>
+          <div class="iphone-status-bar"><span class="status-time">9:41</span><div class="status-icons"><svg class="status-svg" viewBox="0 0 24 24"><rect x="2" y="15" width="3" height="6" rx="1"/><rect x="7" y="11" width="3" height="10" rx="1"/><rect x="12" y="7" width="3" height="14" rx="1"/><rect x="17" y="3" width="3" height="18" rx="1"/></svg><svg class="status-svg" viewBox="0 0 24 24"><path d="M12 18c.8 0 1.5.7 1.5 1.5S12.8 21 12 21s-1.5-.7-1.5-1.5S11.2 18 12 18zm-4.9-3.2c2.7-2.7 7.1-2.7 9.8 0l1.4-1.4c-3.5-3.5-9.1-3.5-12.6 0l1.4 1.4zm-2.8-2.8c4.3-4.3 11.2-4.3 15.5 0l1.4-1.4c-5-5-13.3-5-18.3 0l1.4 1.4z"/></svg><svg class="status-svg" viewBox="0 0 24 24"><rect x="2" y="6" width="17" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="8.5" width="11" height="7" rx="1.5"/></svg></div></div>
+
+          <header class="screen-header">
+            <div class="header-left"><button class="header-back-arrow" onclick="App.focusScreen('trip-list')">&lt;</button></div>
+            <h1 class="screen-header-title">รายละเอียดแผนเที่ยว</h1>
+            <div class="header-right"><span style="font-size: 1.3rem;">🗺️</span></div>
+          </header>
+
+          <div class="app-screen-body">
+            <div class="trip-detail-container">
+              <!-- Carousel Banner with Longtail boat -->
+              <div class="detail-carousel-card">
+                <img src="assets/longtail-beach.jpg" alt="เที่ยวภูเก็ต" class="detail-carousel-img">
+              </div>
+
+              <div class="detail-carousel-dots">
+                <span class="carousel-dot active"></span>
+                <span class="carousel-dot"></span>
+                <span class="carousel-dot"></span>
+              </div>
+
+              <div class="detail-trip-name">เที่ยวภูเก็ต</div>
+              <div class="detail-date-line">
+                <span>📅</span>
+                <span>วันที่ 10 – 12 ธันวาคม 2568</span>
+              </div>
+
+              <!-- Itinerary Section -->
+              <div class="detail-section-title">
+                <span style="color: var(--primary);">📍</span>
+                <span>ตารางการเดินทาง</span>
+              </div>
+
+              <!-- Day 1 Card -->
+              <div class="detail-day-card">
+                <div class="detail-day-header">
+                  <span>📅</span>
+                  <span>วันที่ 1</span>
+                </div>
+                <div class="detail-day-body">
+                  <div class="detail-place-row">
+                    <span class="detail-place-dot"></span>
+                    <span class="detail-place-time">08:00</span>
+                    <span class="detail-place-name">หาดป่าตอง</span>
+                  </div>
+                  <div class="detail-place-row">
+                    <span class="detail-place-dot"></span>
+                    <span class="detail-place-time">13:00</span>
+                    <span class="detail-place-name">แหลมพรหมเทพ</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Day 2 Card -->
+              <div class="detail-day-card">
+                <div class="detail-day-header">
+                  <span>📅</span>
+                  <span>วันที่ 2</span>
+                </div>
+                <div class="detail-day-body">
+                  <div class="detail-place-row">
+                    <span class="detail-place-dot"></span>
+                    <span class="detail-place-time">09:00</span>
+                    <span class="detail-place-name">เกาะพีพี</span>
+                  </div>
+                  <div class="detail-place-row">
+                    <span class="detail-place-dot"></span>
+                    <span class="detail-place-time">14:00</span>
+                    <span class="detail-place-name">ถนนคนเดินภูเก็ต</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Notes Section -->
+              <div class="detail-section-title">
+                <span style="color: var(--primary);">📝</span>
+                <span>หมายเหตุ</span>
+              </div>
+              <div class="detail-notes-card">
+                เตรียมชุดว่ายน้ำและกล้องถ่ายรูป
+              </div>
+
+              <!-- Bottom Actions -->
+              <div class="detail-bottom-actions">
+                <button class="btn-detail-edit" onclick="App.focusScreen('create-plan')">
+                  <span>✏️</span><span>แก้ไขแผน</span>
+                </button>
+                <button class="btn-detail-delete" onclick="App.confirmDeleteTrip('trip-phuket')">
+                  <span>🗑️</span><span>ลบแผน</span>
+                </button>
+              </div>
+
+              <!-- Palm Trees Wave Footer -->
+              <div class="detail-palm-footer">
+                <img src="assets/palm-trees.svg" alt="Palm Trees Beach Graphic">
+              </div>
+            </div>
+          </div>
+          <div class="iphone-home-bar-area"><div class="iphone-home-indicator"></div></div>
+        </div>
+        <div class="sidebyside-pill-label">2. หน้ารายละเอียดแผนเที่ยว</div>
+      </div>
+
+      <!-- Phone 3: 3. หน้าต่างยืนยันการลบแผนเที่ยว -->
+      <div class="sidebyside-column">
+        <div class="iphone-frame" style="height: 790px; position: relative;">
+          <div class="iphone-dynamic-island"><div class="island-camera"></div><div class="island-sensor"></div></div>
+          <div class="iphone-status-bar"><span class="status-time">9:41</span><div class="status-icons"><svg class="status-svg" viewBox="0 0 24 24"><rect x="2" y="15" width="3" height="6" rx="1"/><rect x="7" y="11" width="3" height="10" rx="1"/><rect x="12" y="7" width="3" height="14" rx="1"/><rect x="17" y="3" width="3" height="18" rx="1"/></svg><svg class="status-svg" viewBox="0 0 24 24"><path d="M12 18c.8 0 1.5.7 1.5 1.5S12.8 21 12 21s-1.5-.7-1.5-1.5S11.2 18 12 18zm-4.9-3.2c2.7-2.7 7.1-2.7 9.8 0l1.4-1.4c-3.5-3.5-9.1-3.5-12.6 0l1.4 1.4zm-2.8-2.8c4.3-4.3 11.2-4.3 15.5 0l1.4-1.4c-5-5-13.3-5-18.3 0l1.4 1.4z"/></svg><svg class="status-svg" viewBox="0 0 24 24"><rect x="2" y="6" width="17" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="8.5" width="11" height="7" rx="1.5"/></svg></div></div>
+
+          <!-- Background Dimmed Screen (แผนเที่ยวของฉัน) -->
+          <div style="filter: brightness(0.7) blur(1px); pointer-events: none; height: 100%; display: flex; flex-direction: column;">
+            <header class="screen-header">
+              <div class="header-left"><span class="header-back-arrow">&lt;</span></div>
+              <h1 class="screen-header-title">แผนเที่ยวของฉัน</h1>
+              <div class="header-right"><span style="color: var(--primary);">🔍</span></div>
+            </header>
+            <div class="app-screen-body">
+              <div class="trip-list-container">
+                <div class="trip-list-search-wrap"><span class="trip-list-search-icon">🔍</span><input type="text" class="trip-list-search-input" placeholder="ค้นหาแผนเที่ยว..."></div>
+                <div class="trip-cards-stack">
+                  <div class="trip-card-item">
+                    <img src="assets/doi-suthep.jpg" alt="" class="trip-card-thumb">
+                    <div class="trip-card-main">
+                      <div class="trip-card-top-row"><span class="trip-card-name">เที่ยวภูเก็ต</span></div>
+                      <div class="trip-card-date-line"><span>📅</span><span>10 - 12 ธ.ค. 2568</span></div>
+                    </div>
+                  </div>
+                  <div class="trip-card-item">
+                    <img src="assets/hero-beach.jpg" alt="" class="trip-card-thumb">
+                    <div class="trip-card-main">
+                      <div class="trip-card-top-row"><span class="trip-card-name">เที่ยวเชียงใหม่</span></div>
+                      <div class="trip-card-date-line"><span>📅</span><span>20 - 22 ธ.ค. 2568</span></div>
+                    </div>
+                  </div>
+                </div>
+                <button class="btn-create-trip-pill">+ สร้างแผนใหม่</button>
+              </div>
+            </div>
+            <nav class="app-bottom-nav">
+              <button class="nav-tab-item"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>หน้าหลัก</span></button>
+              <button class="nav-tab-item active"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/></svg><span>แผนเที่ยว</span></button>
+              <button class="nav-tab-item"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>บันทึก</span></button>
+            </nav>
+            <div class="iphone-home-bar-area"><div class="iphone-home-indicator"></div></div>
+          </div>
+
+          <!-- Centered Delete Modal Dialog Overlay (Exact as Photo 3) -->
+          <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: rgba(15, 23, 42, 0.45); z-index: 100;">
+            <div class="delete-dialog-card">
+              <!-- Big Red Trash Icon -->
+              <div class="delete-dialog-trash-icon">
+                <svg viewBox="0 0 24 24" fill="#ef4444" width="48" height="48">
+                  <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                </svg>
+              </div>
+
+              <!-- Title -->
+              <h3 class="delete-dialog-title">ยืนยันการลบแผน</h3>
+
+              <!-- Prompt & Trip Name -->
+              <p class="delete-dialog-prompt">คุณต้องการลบแผนนี้หรือไม่ ?</p>
+              <p class="delete-dialog-trip-name">ทริปเชียงใหม่</p>
+
+              <!-- Actions -->
+              <div class="delete-dialog-actions">
+                <button class="btn-dialog-cancel" onclick="App.focusScreen('trip-list')">ยกเลิก</button>
+                <button class="btn-dialog-confirm" onclick="App.executeDeleteAction()">ยืนยัน</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="sidebyside-pill-label">3. หน้าต่างยืนยันการลบแผนเที่ยว</div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- =========================================================================
+       MODALS & DRAWERS
+       ========================================================================= -->
+
+  <!-- Delete Confirmation Modal (สำหรับใช้งานใน Interactive Mode) -->
+  <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="delete-dialog-card">
+      <div class="delete-dialog-trash-icon">
+        <svg viewBox="0 0 24 24" fill="#ef4444" width="48" height="48">
+          <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+        </svg>
+      </div>
+      <h3 id="modal-title" class="delete-dialog-title">ยืนยันการลบแผน</h3>
+      <p class="delete-dialog-prompt">คุณต้องการลบแผนนี้หรือไม่ ?</p>
+      <p id="delete-modal-target-name" class="delete-dialog-trip-name">ทริปเชียงใหม่</p>
+      <div class="delete-dialog-actions">
+        <button id="modal-cancel-btn" class="btn-dialog-cancel" onclick="App.closeDeleteModal()">ยกเลิก</button>
+        <button id="modal-confirm-btn" class="btn-dialog-confirm" onclick="App.executeDeleteAction()">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Profile Modal -->
+  <div id="user-profile-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="user-profile-avatar">👤</div>
+      <h3 class="modal-title">ข้อมูลผู้ใช้งาน</h3>
+      <p class="modal-desc" style="margin-bottom: 8px;">ผู้ใช้งาน: <strong>อารีรัตน์ วงศาเดช</strong></p>
+      <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 20px;">
+        สถานะ: สมาชิกนักเดินทาง (Standard)<br>
+        ทริปที่บันทึกไว้: 3 แผนท่องเที่ยว
+      </p>
+      <button class="btn-primary-action" style="height: 40px; margin-top: 0;" onclick="App.closeUserProfile()">
+        ปิดหน้าต่าง
+      </button>
+    </div>
+  </div>
+
+  <!-- Quick Drawer Menu for Screen 1 -->
+  <div id="drawer-menu-backdrop" class="drawer-backdrop">
+    <div class="modal-card" style="text-align: left; max-width: 320px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="color: var(--primary); font-size: 1.1rem; font-weight: 800;">TRAVEL PLANNER</h3>
+        <button onclick="App.closeDrawer()" style="background: none; border: none; font-size: 1.2rem; cursor: pointer;">✕</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button class="proto-nav-pill" style="text-align: left; padding: 10px 14px;" onclick="App.navigateTo('home'); App.closeDrawer();">🏠 หน้าหลัก</button>
+        <button class="proto-nav-pill" style="text-align: left; padding: 10px 14px;" onclick="App.navigateTo('trip-list'); App.closeDrawer();">🗺️ แผนเที่ยวของฉัน</button>
+        <button class="proto-nav-pill" style="text-align: left; padding: 10px 14px;" onclick="App.navigateTo('create-plan'); App.closeDrawer();">✈️ สร้างแผนท่องเที่ยว</button>
+        <button class="proto-nav-pill" style="text-align: left; padding: 10px 14px;" onclick="App.navigateTo('add-place'); App.closeDrawer();">📍 เพิ่มสถานที่</button>
+        <button class="proto-nav-pill" style="text-align: left; padding: 10px 14px;" onclick="App.navigateTo('itinerary'); App.closeDrawer();">📅 จัดตารางการเดินทาง</button>
+        <a class="proto-nav-pill" href="search.php" style="text-align: left; padding: 10px 14px; text-decoration: none;">🔍 ค้นหารายการ (PHP Array)</a>
+        <button class="proto-nav-pill" style="text-align: left; padding: 10px 14px;" onclick="App.showUserProfile(); App.closeDrawer();">👤 ข้อมูลผู้ใช้</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+
+  <!-- JavaScript Files -->
+  <script src="js/mock-data.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

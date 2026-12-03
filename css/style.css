@@ -1,0 +1,2153 @@
+/* ==========================================================================
+   Travel Planner System - Mobile UX/UI Redesign
+   Matching user specification & high-fidelity mockup screens:
+   1. หน้าหลัก (Home)
+   2. หน้าสร้างแผนเที่ยว (Create Trip Plan)
+   3. เพิ่มหน้าสถานที่ (Add Place)
+   4. หน้าจัดตารางการเดินทาง (Itinerary Schedule)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Charm:wght@700&display=swap');
+
+:root {
+  --primary: #0066f5;
+  --primary-hover: #0052cc;
+  --primary-dark: #0044b3;
+  --primary-light: #eff6ff;
+  --primary-soft: #e0f2fe;
+  --primary-contrast: #ffffff;
+
+  --navy-dark: #0f172a;
+  --navy-title: #1e293b;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
+
+  --border-color: #e2e8f0;
+  --border-light: #f1f5f9;
+  --border-focus: #38bdf8;
+
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-input: #f8fafc;
+
+  --danger: #ef4444;
+  --danger-light: #fef2f2;
+  --danger-border: #fecaca;
+
+  --success: #10b981;
+  --success-light: #d1fae5;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 25px -3px rgba(0, 0, 0, 0.08);
+
+  --font-family: 'Prompt', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-script: 'Charm', 'Prompt', cursive, sans-serif;
+}
+
+/* Base resets */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background: #f1f5f9;
+  color: var(--text-main);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   Desktop Prototype Control Toolbar (Mode Switcher & Quick Navigation)
+   ========================================================================== */
+.prototype-desktop-bar {
+  width: 100%;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-color);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.prototype-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.proto-badge {
+  background: linear-gradient(135deg, #0066f5, #0284c7);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  letter-spacing: 0.5px;
+}
+
+.proto-app-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--navy-dark);
+}
+
+.proto-mode-switch {
+  display: flex;
+  background: #e2e8f0;
+  border-radius: var(--radius-full);
+  padding: 3px;
+  gap: 2px;
+}
+
+.proto-mode-btn {
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.proto-mode-btn.active {
+  background: #ffffff;
+  color: var(--primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.proto-nav-pills {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: 2px;
+}
+
+.proto-nav-pill {
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.proto-nav-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+.proto-nav-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Main Viewport Container
+   ========================================================================== */
+.viewport-container {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px 10px;
+}
+
+/* ==========================================================================
+   Device Shell (iPhone Mockup Proportions)
+   ========================================================================== */
+.iphone-frame {
+  width: 100%;
+  max-width: 390px;
+  height: 844px;
+  background-color: var(--bg-surface);
+  border-radius: 46px;
+  border: 9px solid #1e293b;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  margin: 0 auto;
+}
+
+@media (max-width: 480px) {
+  body {
+    background-color: #ffffff;
+  }
+  .prototype-desktop-bar {
+    padding: 8px 12px;
+  }
+  .viewport-container {
+    padding: 0;
+  }
+  .iphone-frame {
+    max-width: 100%;
+    height: 100vh;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+}
+
+/* Notch & Dynamic Island */
+.iphone-dynamic-island {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 110px;
+  height: 25px;
+  background-color: #000000;
+  border-radius: 20px;
+  z-index: 99;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+}
+
+.island-camera {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #0a0a0a;
+  border: 1px solid #1a1a1a;
+}
+
+.island-sensor {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #0d1117;
+}
+
+/* Status Bar */
+.iphone-status-bar {
+  height: 44px;
+  padding: 10px 22px 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--navy-dark);
+  z-index: 90;
+  background: var(--bg-surface);
+  user-select: none;
+}
+
+.status-time {
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* Home Indicator Bar (Bottom) */
+.iphone-home-bar-area {
+  height: 24px;
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 90;
+}
+
+.iphone-home-indicator {
+  width: 130px;
+  height: 4.5px;
+  background-color: #0f172a;
+  border-radius: 10px;
+  opacity: 0.85;
+}
+
+/* ==========================================================================
+   Header Bar (Matches Each Mockup Screen)
+   ========================================================================== */
+.screen-header {
+  height: 52px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--bg-surface);
+  position: relative;
+  z-index: 80;
+}
+
+.header-left, .header-right {
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+}
+
+.header-right {
+  justify-content: flex-end;
+}
+
+.header-back-arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: none;
+  color: var(--primary);
+  font-size: 1.4rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.header-back-arrow:hover {
+  background-color: var(--primary-light);
+}
+
+.screen-header-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--navy-dark);
+  text-align: center;
+  flex: 1;
+  letter-spacing: -0.2px;
+}
+
+.header-airplane-icon {
+  color: var(--primary);
+  font-size: 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-hamburger-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+}
+
+.hamburger-line {
+  width: 20px;
+  height: 2.5px;
+  background-color: var(--primary);
+  border-radius: 2px;
+  transition: transform 0.2s;
+}
+
+.hamburger-line:nth-child(2) {
+  width: 16px;
+}
+
+/* ==========================================================================
+   Scrollable App Body
+   ========================================================================== */
+.app-screen-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: #ffffff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  -webkit-overflow-scrolling: touch;
+}
+
+.screen-view {
+  display: none;
+  flex-direction: column;
+  min-height: 100%;
+  padding-bottom: 24px;
+}
+
+.screen-view.active {
+  display: flex;
+}
+
+/* ==========================================================================
+   Bottom Navigation Bar (3 Tabs: หน้าหลัก, แผนเที่ยว, บันทึก)
+   ========================================================================== */
+.app-bottom-nav {
+  height: 58px;
+  background-color: #ffffff;
+  border-top: 1px solid #edf2f7;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 10px;
+  z-index: 80;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.02);
+}
+
+.nav-tab-item {
+  flex: 1;
+  border: none;
+  background: none;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 6px 0;
+  transition: all 0.15s ease;
+}
+
+.nav-tab-item svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  transition: transform 0.15s;
+}
+
+.nav-tab-item.active {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.nav-tab-item.active svg {
+  stroke: var(--primary);
+  fill: rgba(0, 102, 245, 0.12);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   SCREEN 1: หน้าหลัก (Home Screen)
+   ========================================================================== */
+.home-container {
+  padding: 0 16px 20px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top App Brand on Home */
+.home-brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-logo-img {
+  height: 32px;
+}
+
+/* Hero Banner */
+.home-hero-banner {
+  margin-top: 4px;
+  margin-bottom: 14px;
+  position: relative;
+  width: 100%;
+  height: 170px;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px -4px rgba(0, 102, 245, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+}
+
+.hero-bg-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.hero-overlay-gradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(14, 165, 233, 0.35) 0%, rgba(2, 132, 199, 0.6) 60%, rgba(3, 105, 161, 0.8) 100%);
+  z-index: 2;
+}
+
+.hero-flight-trail {
+  position: absolute;
+  top: 18px;
+  right: 28px;
+  width: 110px;
+  height: 60px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hero-text-wrap {
+  position: relative;
+  z-index: 4;
+  margin-bottom: 14px;
+}
+
+.hero-title-brush {
+  font-family: var(--font-script);
+  font-size: 1.45rem;
+  line-height: 1.25;
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.btn-hero-create {
+  position: relative;
+  z-index: 5;
+  background-color: var(--primary);
+  color: #ffffff;
+  border: none;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 8px 24px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 14px rgba(0, 85, 204, 0.45);
+  transition: transform 0.15s, background-color 0.15s;
+}
+
+.btn-hero-create:hover {
+  background-color: var(--primary-hover);
+  transform: translateY(-2px);
+}
+
+.btn-hero-create:active {
+  transform: translateY(0);
+}
+
+/* Section Header with vertical bar */
+.home-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.section-bar-indicator {
+  width: 4px;
+  height: 18px;
+  background-color: var(--primary);
+  border-radius: 2px;
+}
+
+.section-title-text {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--navy-title);
+  letter-spacing: -0.2px;
+}
+
+/* 2x2 Quick Menu Grid */
+.home-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.menu-grid-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.menu-grid-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 4px 12px rgba(0, 102, 245, 0.12);
+  transform: translateY(-2px);
+}
+
+.menu-grid-card:active {
+  transform: translateY(0);
+}
+
+.menu-card-icon-wrap {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+.menu-card-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--navy-dark);
+}
+
+/* Latest Trip Card */
+.latest-trip-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease;
+}
+
+.latest-trip-card:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+
+.latest-trip-thumb {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.latest-trip-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.latest-trip-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--navy-dark);
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.latest-trip-date-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.77rem;
+  color: var(--text-muted);
+}
+
+.latest-trip-detail-btn {
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  background-color: var(--primary-light);
+  border: 1px solid #dbeafe;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  transition: all 0.15s ease;
+}
+
+.latest-trip-detail-btn:hover {
+  background-color: #dbeafe;
+}
+
+/* ==========================================================================
+   COMMON FORM STYLING (Screens 2 & 3)
+   ========================================================================= */
+.app-form-container {
+  padding: 14px 18px 0 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.app-form-group {
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-form-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--navy-dark);
+  margin-bottom: 6px;
+}
+
+.app-form-label .label-icon {
+  color: var(--primary);
+  font-size: 1rem;
+}
+
+.app-form-label .required-star {
+  color: var(--danger);
+  margin-left: 2px;
+}
+
+.app-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.app-input-text, .app-textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.92rem;
+  background-color: #ffffff;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  color: var(--navy-dark);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  min-height: 44px;
+}
+
+.app-input-text::placeholder, .app-textarea::placeholder {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.app-input-text:focus, .app-textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(0, 102, 245, 0.15);
+}
+
+.app-input-text.is-invalid, .app-textarea.is-invalid {
+  border-color: var(--danger) !important;
+  background-color: #fffaf0;
+}
+
+.app-textarea {
+  resize: vertical;
+  min-height: 72px;
+  line-height: 1.4;
+}
+
+.input-right-btn {
+  position: absolute;
+  right: 8px;
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 1.15rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.input-right-pin-box {
+  position: absolute;
+  right: 6px;
+  width: 34px;
+  height: 34px;
+  background-color: var(--primary);
+  border-radius: var(--radius-sm);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  font-size: 1rem;
+}
+
+/* Native date inputs styled nicely */
+input[type="date"].app-input-text {
+  position: relative;
+  color: var(--navy-dark);
+}
+
+/* Big Primary Action Buttons (สร้างแผนเที่ยว / บันทึกสถานที่ / บันทึกตารางเที่ยว) */
+.btn-primary-action {
+  width: 100%;
+  height: 48px;
+  background-color: var(--primary);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-lg);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 102, 245, 0.3);
+  transition: all 0.2s ease;
+  margin-top: 10px;
+}
+
+.btn-primary-action:hover {
+  background-color: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 102, 245, 0.35);
+}
+
+.btn-primary-action:active {
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   SCREEN 2: หน้าสร้างแผนเที่ยว (Create Trip Plan)
+   ========================================================================== */
+.screen-2-content {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen-2-skyline-footer {
+  margin-top: auto;
+  width: 100%;
+  height: 90px;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.screen-2-skyline-footer img, .screen-2-skyline-footer svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: bottom;
+}
+
+/* ==========================================================================
+   SCREEN 3: เพิ่มหน้าสถานที่ (Add Place)
+   ========================================================================== */
+.screen-3-search-bar {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.screen-3-search-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.92rem;
+  background-color: #f8fafc;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  padding: 10px 38px 10px 42px;
+  color: var(--navy-dark);
+  outline: none;
+  transition: all 0.2s;
+}
+
+.screen-3-search-input:focus {
+  background-color: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(0, 102, 245, 0.12);
+}
+
+.screen-3-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  pointer-events: none;
+}
+
+.screen-3-helper-box {
+  margin-top: 14px;
+  background-color: var(--primary-soft);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #0369a1;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid #bae6fd;
+}
+
+.helper-check-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--primary);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.screen-3-trees-footer {
+  margin-top: auto;
+  width: 100%;
+  height: 65px;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.screen-3-trees-footer img, .screen-3-trees-footer svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: bottom;
+}
+
+/* ==========================================================================
+   SCREEN 4: หน้าจัดตารางการเดินทาง (Itinerary Schedule)
+   ========================================================================== */
+.itinerary-container {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+/* Trip Header Card */
+.itinerary-trip-header-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 14px;
+}
+
+.itinerary-circle-thumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #38bdf8;
+  box-shadow: 0 3px 8px rgba(56, 189, 248, 0.35);
+  flex-shrink: 0;
+}
+
+.itinerary-trip-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.itinerary-trip-main-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--navy-dark);
+}
+
+.itinerary-trip-dates-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Day Selector Pills */
+.itinerary-day-pills-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.itinerary-day-pills-row::-webkit-scrollbar {
+  display: none;
+}
+
+.day-pill-btn {
+  flex: 1;
+  min-width: 110px;
+  height: 38px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--primary);
+  background: #ffffff;
+  color: var(--navy-dark);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.day-pill-btn.active {
+  background-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(0, 102, 245, 0.25);
+}
+
+/* Timeline Itinerary */
+.itinerary-timeline-area {
+  position: relative;
+  padding-left: 26px;
+  margin-bottom: 16px;
+}
+
+.itinerary-timeline-area::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  bottom: 24px;
+  left: 9px;
+  width: 3px;
+  background: linear-gradient(180deg, #0066f5 0%, #38bdf8 100%);
+  border-radius: 2px;
+}
+
+.timeline-entry {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.timeline-node-dot {
+  position: absolute;
+  left: -26px;
+  top: 18px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 4px solid var(--primary);
+  box-shadow: 0 2px 6px rgba(0, 102, 245, 0.25);
+  z-index: 2;
+}
+
+.timeline-entry-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.15s ease;
+}
+
+.timeline-entry-card:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+
+.timeline-entry-thumb {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.timeline-entry-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.timeline-entry-time {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--navy-dark);
+  margin-bottom: 2px;
+}
+
+.timeline-entry-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--navy-dark);
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.timeline-entry-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-timeline-edit {
+  border: 1px solid #bfdbfe;
+  background-color: var(--primary-light);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s;
+}
+
+.btn-timeline-edit:hover {
+  background-color: #dbeafe;
+}
+
+.btn-timeline-delete {
+  border: 1px solid var(--danger-border);
+  background-color: var(--danger-light);
+  color: var(--danger);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s;
+}
+
+.btn-timeline-delete:hover {
+  background-color: #fee2e2;
+}
+
+/* Itinerary Action Buttons */
+.btn-itinerary-add-place {
+  width: 100%;
+  height: 44px;
+  border: 1.5px solid var(--primary);
+  background-color: #ffffff;
+  color: var(--primary);
+  border-radius: var(--radius-lg);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  margin-bottom: 8px;
+  transition: all 0.15s;
+}
+
+.btn-itinerary-add-place:hover {
+  background-color: var(--primary-light);
+}
+
+/* ==========================================================================
+   SIDE-BY-SIDE GALLERY VIEW MODE (Displays 4 iPhones simultaneously)
+   ========================================================================== */
+.sidebyside-gallery-view {
+  display: none;
+  width: 100%;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 10px;
+}
+
+.sidebyside-gallery-view.active {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sidebyside-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  align-items: flex-start;
+}
+
+@media (max-width: 1400px) {
+  .sidebyside-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebyside-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sidebyside-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.sidebyside-pill-label {
+  background: linear-gradient(135deg, #0066f5, #0284c7);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 8px 26px;
+  border-radius: var(--radius-full);
+  box-shadow: 0 4px 12px rgba(0, 102, 245, 0.25);
+  letter-spacing: -0.2px;
+}
+
+.sidebyside-column .iphone-frame {
+  height: 800px;
+  width: 100%;
+  max-width: 375px;
+  box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.2);
+}
+
+/* ==========================================================================
+   Modals & Drawers
+   ========================================================================== */
+.modal-backdrop, .drawer-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop.active {
+  display: flex;
+}
+
+.drawer-backdrop.active {
+  display: flex;
+}
+
+.modal-card {
+  background: #ffffff;
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  max-width: 340px;
+  width: 100%;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  animation: popIn 0.2s ease-out;
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.modal-icon {
+  font-size: 2.2rem;
+  margin-bottom: 10px;
+}
+
+.modal-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--navy-dark);
+  margin-bottom: 6px;
+}
+
+.modal-desc {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-secondary {
+  border: 1px solid var(--border-color);
+  background-color: #f1f5f9;
+  color: var(--navy-dark);
+  font-family: inherit;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.btn-danger {
+  border: none;
+  background-color: var(--danger);
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+/* Toast notifications */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  width: 90%;
+  max-width: 380px;
+}
+
+.toast {
+  background: #0f172a;
+  color: #ffffff;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.86rem;
+  animation: slideUp 0.25s ease-out;
+  border-left: 4px solid var(--primary);
+  pointer-events: auto;
+}
+
+.toast.toast-warning {
+  border-left-color: #f59e0b;
+}
+
+.toast.toast-danger {
+  border-left-color: var(--danger);
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* User profile modal */
+.user-profile-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  margin: 0 auto 12px auto;
+  border: 2px solid var(--primary);
+}
+
+
+/* ==========================================================================
+   NEW SCREENS SET 2:
+   1. หน้ารายการแผนเที่ยว (Trip List)
+   2. หน้ารายละเอียดแผนเที่ยว (Trip Detail)
+   3. หน้าต่างยืนยันการลบแผนเที่ยว (Delete Confirmation Modal)
+   ========================================================================== */
+
+/* 1. หน้ารายการแผนเที่ยว */
+.trip-list-container {
+  padding: 12px 16px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.trip-list-search-wrap {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.trip-list-search-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.92rem;
+  background-color: #ffffff;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 10px 38px 10px 40px;
+  color: var(--navy-dark);
+  outline: none;
+  transition: all 0.2s;
+}
+
+.trip-list-search-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(0, 102, 245, 0.12);
+}
+
+.trip-list-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  pointer-events: none;
+}
+
+.trip-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.trip-card-item {
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.15s ease;
+}
+
+.trip-card-item:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+
+.trip-card-thumb {
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.trip-card-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.trip-card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.trip-card-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--navy-dark);
+}
+
+.trip-card-chevron {
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.trip-card-date-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.trip-card-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-trip-pill {
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transition: all 0.15s;
+}
+
+.btn-trip-pill.blue {
+  background-color: var(--primary-light);
+  border: 1px solid #bfdbfe;
+  color: var(--primary);
+}
+
+.btn-trip-pill.blue:hover {
+  background-color: #dbeafe;
+}
+
+.btn-trip-pill.red {
+  background-color: var(--danger-light);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+}
+
+.btn-trip-pill.red:hover {
+  background-color: #fee2e2;
+}
+
+.btn-create-trip-pill {
+  width: 100%;
+  height: 46px;
+  background-color: var(--primary);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 102, 245, 0.3);
+  margin-top: 4px;
+  transition: all 0.2s ease;
+}
+
+.btn-create-trip-pill:hover {
+  background-color: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.trip-list-watermark {
+  margin-top: auto;
+  width: 100%;
+  height: 60px;
+  opacity: 0.45;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.trip-list-watermark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: bottom;
+}
+
+
+/* 2. หน้ารายละเอียดแผนเที่ยว */
+.trip-detail-container {
+  padding: 10px 16px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.detail-carousel-card {
+  width: 100%;
+  height: 160px;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.detail-carousel-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.detail-carousel-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+.carousel-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #cbd5e1;
+}
+
+.carousel-dot.active {
+  background-color: var(--primary);
+  width: 16px;
+  border-radius: 8px;
+}
+
+.detail-trip-name {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--navy-dark);
+  margin-bottom: 4px;
+}
+
+.detail-date-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--navy-dark);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.detail-section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--navy-dark);
+  margin-bottom: 8px;
+}
+
+.detail-day-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.detail-day-header {
+  background-color: #e0f2fe;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--primary);
+  border-bottom: 1px solid #bae6fd;
+}
+
+.detail-day-body {
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detail-place-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.86rem;
+}
+
+.detail-place-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--primary);
+  flex-shrink: 0;
+}
+
+.detail-place-time {
+  font-weight: 700;
+  color: var(--navy-dark);
+  min-width: 45px;
+}
+
+.detail-place-name {
+  font-weight: 600;
+  color: var(--navy-dark);
+}
+
+.detail-notes-card {
+  background-color: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 0.86rem;
+  color: var(--navy-dark);
+  margin-bottom: 14px;
+}
+
+.detail-bottom-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.btn-detail-edit {
+  flex: 1;
+  height: 44px;
+  background-color: var(--primary);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 102, 245, 0.25);
+  transition: all 0.15s;
+}
+
+.btn-detail-edit:hover {
+  background-color: var(--primary-hover);
+}
+
+.btn-detail-delete {
+  flex: 1;
+  height: 44px;
+  background-color: #ef4444;
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+  transition: all 0.15s;
+}
+
+.btn-detail-delete:hover {
+  background-color: #dc2626;
+}
+
+.detail-palm-footer {
+  margin-top: auto;
+  width: 100%;
+  height: 55px;
+  pointer-events: none;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.detail-palm-footer img {
+  height: 100%;
+}
+
+
+/* 3. หน้าต่างยืนยันการลบแผนเที่ยว (Modal Dialog Overlay) */
+.delete-dialog-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 26px 20px 20px 20px;
+  text-align: center;
+  max-width: 300px;
+  width: 90%;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  animation: popIn 0.2s ease-out;
+  position: relative;
+  z-index: 1010;
+}
+
+.delete-dialog-trash-icon {
+  width: 56px;
+  height: 56px;
+  color: #ef4444;
+  margin: 0 auto 10px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.delete-dialog-title {
+  font-size: 1.22rem;
+  font-weight: 800;
+  color: var(--navy-dark);
+  margin-bottom: 6px;
+}
+
+.delete-dialog-prompt {
+  font-size: 0.92rem;
+  color: #334155;
+  margin-bottom: 4px;
+}
+
+.delete-dialog-trip-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--navy-dark);
+  margin-bottom: 22px;
+}
+
+.delete-dialog-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-dialog-cancel {
+  flex: 1;
+  height: 44px;
+  background-color: #cbd5e1;
+  color: #1e293b;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-dialog-cancel:hover {
+  background-color: #94a3b8;
+}
+
+.btn-dialog-confirm {
+  flex: 1;
+  height: 44px;
+  background-color: #ef4444;
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+  transition: all 0.15s;
+}
+
+.btn-dialog-confirm:hover {
+  background-color: #dc2626;
+}
+
+/* Side-by-side Set 2 layout */
+.sidebyside-grid.grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+@media (max-width: 1024px) {
+  .sidebyside-grid.grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .sidebyside-grid.grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   PHP Array Partial Search UI (Mobile-first Extensions)
+   ========================================================================== */
+.search-clear-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background-color: #e2e8f0;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.search-clear-btn:hover {
+  background-color: #cbd5e1;
+  color: var(--navy-dark);
+}
+
+.search-clear-btn[hidden],
+.place-search-results[hidden],
+.search-status-line[hidden],
+.search-empty-card[hidden] {
+  display: none !important;
+}
+
+.search-status-line {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: -4px 0 10px 2px;
+}
+
+.search-match-mark {
+  background-color: #fef08a;
+  color: var(--navy-dark);
+  padding: 0 2px;
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+.search-empty-card {
+  text-align: center;
+  padding: 24px 12px;
+  color: var(--text-muted);
+  background-color: #f8fafc;
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.place-search-results {
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  margin-top: -6px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.place-result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: var(--primary-light);
+  border-bottom: 1px solid #dbeafe;
+  font-size: 0.76rem;
+  color: var(--primary-dark);
+}
+
+.place-result-hint {
+  color: var(--primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.place-result-list {
+  max-height: 210px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.place-result-item {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--border-light);
+  background: #ffffff;
+  font-family: inherit;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.place-result-item:last-child {
+  border-bottom: none;
+}
+
+.place-result-item:hover {
+  background-color: #f8fafc;
+}
+
+.place-result-thumb {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.place-result-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.place-result-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--navy-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.place-result-meta {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.place-result-pick {
+  background-color: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid #bfdbfe;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.place-result-empty {
+  padding: 14px 12px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.php-search-type-pills {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.php-type-pill {
+  flex: 1;
+  text-align: center;
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background-color: #f8fafc;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  padding: 6px 10px;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.php-type-pill.active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.php-item-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.php-item-badge.place {
+  background-color: var(--primary-light);
+  color: var(--primary);
+}
+
+.php-item-badge.trip {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.php-item-desc {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

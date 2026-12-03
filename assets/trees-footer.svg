@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 80" preserveAspectRatio="none" width="100%" height="100%">
+  <defs>
+    <linearGradient id="hillGrad1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bbf7d0"/>
+      <stop offset="100%" stop-color="#86efac"/>
+    </linearGradient>
+    <linearGradient id="hillGrad2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rolling hills in background -->
+  <path d="M 0 60 Q 70 35 150 50 Q 240 65 330 45 Q 420 25 500 50 L 500 80 L 0 80 Z" fill="url(#hillGrad1)" opacity="0.6"/>
+  <path d="M 0 68 Q 110 50 210 65 Q 310 80 400 55 Q 460 45 500 60 L 500 80 L 0 80 Z" fill="url(#hillGrad2)" opacity="0.75"/>
+
+  <!-- Trunks -->
+  <g fill="#92400e">
+    <!-- Tree 1 -->
+    <rect x="23" y="42" width="4" height="26" rx="1"/>
+    <!-- Tree 2 -->
+    <rect x="71" y="48" width="5" height="22" rx="1"/>
+    <!-- Tree 3 -->
+    <rect x="122" y="38" width="4" height="28" rx="1"/>
+    <!-- Tree 4 -->
+    <rect x="182" y="45" width="5" height="24" rx="1"/>
+    <!-- Tree 5 -->
+    <rect x="248" y="36" width="6" height="32" rx="1"/>
+    <!-- Tree 6 -->
+    <rect x="312" y="44" width="4" height="26" rx="1"/>
+    <!-- Tree 7 -->
+    <rect x="376" y="38" width="5" height="30" rx="1"/>
+    <!-- Tree 8 -->
+    <rect x="432" y="46" width="4" height="22" rx="1"/>
+    <!-- Tree 9 -->
+    <rect x="478" y="40" width="5" height="28" rx="1"/>
+  </g>
+
+  <!-- Foliage / Trees -->
+  <!-- Tree 1 (Round) -->
+  <circle cx="25" cy="36" r="14" fill="#15803d"/>
+  <circle cx="21" cy="32" r="10" fill="#22c55e"/>
+
+  <!-- Tree 2 (Pine cone shape) -->
+  <polygon points="73.5,24 61,48 86,48" fill="#166534"/>
+  <polygon points="73.5,30 63,52 84,52" fill="#15803d"/>
+
+  <!-- Tree 3 (Fluffy cloud) -->
+  <circle cx="118" cy="34" r="11" fill="#16a34a"/>
+  <circle cx="130" cy="32" r="13" fill="#22c55e"/>
+  <circle cx="124" cy="24" r="10" fill="#4ade80"/>
+
+  <!-- Tree 4 (Oval tall) -->
+  <ellipse cx="184.5" cy="38" rx="13" ry="18" fill="#15803d"/>
+  <ellipse cx="182" cy="34" rx="10" ry="14" fill="#22c55e"/>
+
+  <!-- Tree 5 (Large layered) -->
+  <polygon points="251,14 232,38 270,38" fill="#14532d"/>
+  <polygon points="251,26 228,52 274,52" fill="#166534"/>
+  <polygon points="251,40 224,64 278,64" fill="#15803d"/>
+
+  <!-- Tree 6 (Round mini) -->
+  <circle cx="314" cy="40" r="12" fill="#16a34a"/>
+  <circle cx="311" cy="37" r="9" fill="#4ade80"/>
+
+  <!-- Tree 7 (Tall pine) -->
+  <polygon points="378.5,18 362,44 395,44" fill="#15803d"/>
+  <polygon points="378.5,30 358,60 399,60" fill="#16a34a"/>
+
+  <!-- Tree 8 (Pill / pop tree) -->
+  <rect x="424" y="28" width="20" height="26" rx="10" fill="#22c55e"/>
+  <rect x="426" y="30" width="16" height="20" rx="8" fill="#4ade80"/>
+
+  <!-- Tree 9 (Fluffy round) -->
+  <circle cx="480.5" cy="34" r="16" fill="#15803d"/>
+  <circle cx="476" cy="30" r="12" fill="#22c55e"/>
+
+  <!-- Foreground grass strip -->
+  <path d="M 0 72 Q 125 68 250 72 Q 375 75 500 71 L 500 80 L 0 80 Z" fill="#16a34a"/>
+</svg>
